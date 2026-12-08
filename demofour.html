@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>verba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E4F7FE;--ink:#050A34;--gut:#AFE9FD;--hl:#85D8F7;--hlT:#050A34;--pf:#092676;--f0:#0A2A7A;--c0:#FFFFFF;--dk:#050A34;--dkT:#E4F7FE;--card:#092676;--lt:#AFE9FD;--ltT:#050A34}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding:22px 2vw}
+.brand{font-weight:900;font-size:1.25rem;letter-spacing:-.01em}
+.top nav{display:flex;gap:clamp(12px,1.8vw,28px);align-items:center;justify-content:flex-end;flex-wrap:wrap;font-weight:800;font-size:.95rem;flex:1}
+.top nav a:hover{text-decoration:underline}
+/* theme box */
+.theme{position:relative;display:inline-block;flex:none}
+.theme select{appearance:none;-webkit-appearance:none;background:transparent;border:1px solid var(--ink);border-radius:0;padding:6px 24px 6px 10px;font-family:inherit;font-weight:800;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);cursor:pointer}
+.theme select option{background:var(--bg);color:var(--ink);text-transform:none;letter-spacing:0}
+.theme:after{content:"";position:absolute;right:10px;top:44%;width:5px;height:5px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);pointer-events:none}
+/* back link */
+.back{padding:16px 8px 0}
+.back button{background:none;border:0;padding:0;font-weight:800;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline}
+/* home intro */
+.intro{padding:8px 2vw 28px}
+.kicker{font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.7;margin-bottom:20px}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.qtext{flex:1 1 600px;min-width:0}
+.poem{font-weight:900;font-size:clamp(1.8rem,3.7vw,3.3rem);line-height:1.12;letter-spacing:-.01em}
+.poem em{font-style:normal;color:var(--hlT);background:linear-gradient(transparent 50%,var(--hl) 50%,var(--hl) 94%,transparent 94%);padding:0 .08em}
+.attr{margin-top:16px;font-size:.8rem;font-weight:700;opacity:.7}
+.dt{text-align:right;font-weight:700;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;line-height:1.8;white-space:nowrap;color:var(--ink)}
+/* home mosaic */
+.mosaic{position:relative;padding:8px;background:var(--gut);height:clamp(460px,63.6vw,920px)}
+.grid{position:relative;width:100%;height:100%}
+.t{position:absolute;overflow:hidden;background:var(--f);color:var(--c);display:block;container-type:size;transition:filter .25s}
+.t:hover{filter:brightness(1.1)}
+.t span{position:absolute;left:4%;bottom:.2em;font-family:"Playfair Display",Georgia,serif;font-size:min(clamp(2.4rem,10.4vw,9.5rem),20cqw);line-height:1.2;letter-spacing:-.015em;white-space:nowrap}
+.t.sm span{font-size:min(clamp(2rem,6.4vw,6rem),20cqw)}
+.t.v span{writing-mode:vertical-rl;top:0;bottom:0;left:auto;right:0;font-size:23.5cqh;line-height:1;letter-spacing:-.01em}
+.t.vl span{writing-mode:vertical-rl;top:0;bottom:0;left:0;right:auto;font-size:40cqh;line-height:1;letter-spacing:-.01em}
+.t.photo{background-color:var(--pf);background-image:var(--img,none);background-size:cover;background-position:center}
+/* page heading band */
+.ph{position:relative;overflow:hidden;margin:0 8px;height:clamp(150px,22vw,280px);background:var(--f0);color:var(--c0)}
+.ph span{position:absolute;left:2.4%;bottom:.16em;font-family:"Playfair Display",Georgia,serif;font-size:clamp(3.4rem,12.5vw,11.5rem);line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.ph span.long{font-size:clamp(2.4rem,8.6vw,8rem)}
+.pg{margin:8px 8px 0;padding:0 2vw 8vh;background:var(--bg)}
+.strip{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:18px 0;border-bottom:2px solid var(--ink)}
+.strip a{text-decoration:underline}
+/* mosaic tiles (Today, Parts of Speech, Idioms, day lists) */
+.lt{position:relative;overflow:hidden;display:block;background:var(--f);color:var(--c);transition:filter .25s}
+.lt:hover{filter:brightness(1.08)}
+.lt .big{position:absolute;left:4%;bottom:.2em;font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.8rem,3.4vw,3.6rem);line-height:1.2;letter-spacing:-.015em;white-space:nowrap}
+.lt .mt{position:absolute;left:5%;top:6%;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.lt.xp .big{white-space:normal;right:6%;font-size:clamp(1.3rem,2.3vw,2.4rem);line-height:1.15}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,15vw,220px);gap:8px;grid-auto-flow:dense;margin-top:8px}
+.bento .lt:nth-child(5n+1){grid-column:span 2}
+.bento .lt:nth-child(5n+4){grid-row:span 2}
+.bento .lt:nth-child(5n+1) .big{font-size:clamp(2.6rem,6vw,6rem)}
+.bento .lt.xp:nth-child(5n+1) .big{font-size:clamp(2rem,4vw,3.6rem)}
+.dayb{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:150px;gap:8px;margin-top:8px}
+.dayb .lt .big{font-size:clamp(1.3rem,2vw,2.1rem)}
+.dayb .lt .mt{font-size:.62rem}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs a{background:var(--gut);font-weight:900;padding:8px 16px}
+.tabs a.on{background:var(--ink);color:var(--bg)}
+.lbl{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;margin:26px 0 10px}
+.body{font-size:1.05rem;line-height:1.6}
+.ex{font-style:italic;margin-top:8px;line-height:1.5}
+.empty{padding:16px 18px;background:var(--gut);color:var(--ink);font-weight:700;margin-bottom:8px;line-height:1.45}
+.sub{font-weight:900;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;margin:6px 0 8px}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);border:0;padding:14px 22px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+textarea{width:100%;min-height:120px;background:var(--gut);border:0;padding:14px;font-size:1rem;resize:vertical;color:var(--ink)}
+/* word entry */
+.wgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,4vw,56px);padding-top:32px;align-items:start}
+.stack{display:grid;gap:10px}
+.blk{background:var(--bk);color:var(--tx);padding:22px 26px}
+.blk .lbl{margin:0 0 12px}
+.blk .ex{margin-top:0}
+.expl{font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.3}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--pb,var(--f0));color:var(--pt,var(--c0));border:0;font-family:"Playfair Display",Georgia,serif;font-size:1.1rem;padding:8px 16px}
+.ex-list p{font-style:italic;line-height:1.5;margin-top:10px}
+.ex-list p:first-child{margin-top:0}
+.wbox{background:var(--f0);color:var(--c0);padding:28px 26px}
+.wbox small{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.wbox small a{text-decoration:underline}
+.wbox h2{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:clamp(3rem,6.6vw,6.2rem);line-height:1.1;letter-spacing:-.02em;margin-top:12px}
+.wbox .ipa{font-size:1.25rem;font-weight:700;margin-top:16px;max-width:none;letter-spacing:.02em}
+.notes{margin-top:18px}
+.notes .lbl{margin-top:0}
+/* word entry layout (photo 2): word card and notes left, one dark panel right */
+.wentry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px);padding-top:32px;align-items:start}
+.wpanel{background:var(--dk);color:var(--dkT);padding:30px 32px}
+.wsec+.wsec{margin-top:26px}
+.wsec .lbl{margin:0 0 10px}
+.wsec .expl{margin:0}
+.wbody{font-size:1.05rem;line-height:1.6;font-weight:700}
+.tw{background:none;border:0;padding:0;font-weight:700;font-size:1.05rem;color:inherit;cursor:pointer}
+.tw:hover{text-decoration:underline;text-underline-offset:4px}
+.wex{font-size:1.05rem;line-height:1.6;font-weight:700;margin:0 0 12px}
+.wex:last-child{margin-bottom:0}
+.wex u{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+/* expression hero */
+.hero{background:var(--c);color:var(--k);padding:26px 28px 18px}
+.hw{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:clamp(2.4rem,6vw,5.2rem);line-height:1.15;padding-bottom:.08em}
+.hm{font-weight:900;font-size:1rem;margin-top:4px}
+/* inspection panel */
+.mini{position:fixed;right:2vw;bottom:4vh;width:min(440px,92vw);background:var(--f0);color:var(--c0);padding:28px;z-index:20;display:none}
+.mini.on{display:block}
+.mini small{font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.mini h3{font-family:"Playfair Display",Georgia,serif;font-weight:400;font-size:3rem;line-height:1.1;margin:10px 0 14px}
+.mini p{line-height:1.5;margin-top:6px}
+.mini .btn{margin-top:20px;background:var(--bg);color:var(--ink)}
+/* dark calendar panel */
+.split{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;align-items:start;margin-top:8px}
+.dark{background:var(--dk);color:var(--dkT);padding:20px}
+.dark .lbl{color:var(--lt);margin-top:0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dh{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:6px 2px;opacity:.85}
+.day{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--dkT);font-family:"Playfair Display",Georgia,serif;font-size:1.4rem}
+.day.open{background:var(--lt);color:var(--ltT)}
+a.day:hover{filter:brightness(1.1)}
+.day.lock{opacity:.3}
+.day.today{box-shadow:inset 0 0 0 3px var(--hl)}
+.day.sel{outline:2px solid var(--dkT);outline-offset:3px}
+.day i{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--dkT)}
+.day.open i{background:var(--ltT)}
+.dark .ex{color:var(--dkT)}
+/* weekly test: dark page, light heading band */
+.dkpg{background:var(--dk);color:var(--dkT);padding-bottom:10vh}
+.dkpg .strip{border-bottom-color:var(--dkT)}
+.dkpg .btn{background:var(--dkT);color:var(--dk)}
+.dkpg .lbl{color:var(--lt)}
+.q{background:var(--card);padding:24px;margin-top:8px}
+.q .lbl{margin-top:0}
+.qt{font-family:"Playfair Display",Georgia,serif;font-size:1.5rem;line-height:1.35;margin:8px 0 12px}
+.q label{display:block;margin:6px 0;font-size:1.05rem}
+.fill{background:var(--lt);color:var(--ltT);border:0;padding:10px 14px;font-size:1.1rem;width:min(360px,100%)}
+.q textarea.fill{width:100%;min-height:90px;font-size:1rem}
+.hrow{display:flex;justify-content:space-between;gap:12px;background:var(--card);color:var(--dkT);padding:12px 16px;margin-bottom:6px;font-weight:800}
+/* footer: backup */
+.foot{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:24px 2vw 32px;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.foot button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline}
+.foot #io{text-transform:none;letter-spacing:0;font-weight:700}
+@media (max-width:760px){
+ .mosaic{height:auto;padding:6px}
+ .grid{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .t{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:180px;container-type:normal}
+ .t.v{grid-row:span 2;min-height:360px}
+ .t.v span,.t.vl span{writing-mode:vertical-rl;top:0;bottom:0;font-size:3.4rem}
+ .t.vl span{left:0;right:auto}
+ .t.v span{right:0;left:auto}
+ .bento{grid-template-columns:1fr 1fr;grid-auto-rows:220px}
+ .bento .lt{grid-column:auto!important;grid-row:auto!important}
+ .dayb{grid-template-columns:1fr}
+ .wgrid,.wentry,.split{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#home">verba</a>
+ <nav>
+  <a href="#list">words</a>
+  <a href="#cal">archive</a>
+  <a href="#pos">taxonomy</a>
+  <a href="#saved">saved</a>
+  <a href="#idioms">idioms</a>
+  <a href="#test">evaluate</a>
+ </nav>
+ <label class="theme"><select id="theme" aria-label="Theme" onchange="applyTheme(this.value)">
+  <option value="" selected>Theme</option>
+  <option value="outcore">Outcore Blue</option>
+  <option value="navy">Navy · White · Black · Cream</option>
+  <option value="pink">Pink · Wine · Oat</option>
+ </select></label>
+</header>
+<main id="app"></main>
+<div class="mini" id="mini"></div>
+<footer class="foot">
+ <button type="button" onclick="exportBackup()">Export backup</button>
+ <button type="button" onclick="$('imp').click()">Import backup</button>
+ <input type="file" id="imp" accept="application/json,.json" hidden onchange="importBackup(this)">
+ <span id="io"></span>
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BACK = '<div class="back"><button onclick="goBack()">← Previous page</button></div>';
+const MON = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+/* parts of speech, noun first */
+const CLS = ['Noun','Pronoun','Adjective','Verb','Adverb','Preposition','Conjunction','Interjection'];
+/* themes: CSS variables, colour slots S [fill, text], expression colours xc [idiom, phrase, word combination] */
+const TH = {
+ outcore: {
+  v: {'--bg':'#E4F7FE','--ink':'#050A34','--gut':'#AFE9FD','--hl':'#85D8F7','--hlT':'#050A34','--pf':'#092676','--f0':'#0A2A7A','--c0':'#FFFFFF','--dk':'#050A34','--dkT':'#E4F7FE','--card':'#092676','--lt':'#AFE9FD','--ltT':'#050A34'},
+  S: [['#0A2A7A','#FFFFFF'],['#050A34','#E4F7FE'],['#092676','#E4F7FE'],['#AFE9FD','#050A34'],['#050A34','#AFE9FD'],['#0A2A7A','#FFFFFF']],
+  xc: [['#050A34','#E4F7FE'],['#AFE9FD','#050A34'],['#0A2A7A','#FFFFFF']]
+ },
+ navy: {
+  v: {'--bg':'#E6E2DA','--ink':'#000033','--gut':'#D8CDB3','--hl':'#D8CDB3','--hlT':'#000033','--pf':'#1D1D1B','--f0':'#000033','--c0':'#F6F1E7','--dk':'#1D1D1B','--dkT':'#F6F1E7','--card':'#000033','--lt':'#F6F1E7','--ltT':'#000033'},
+  S: [['#000033','#FFFFFF'],['#1D1D1B','#F6F1E7'],['#12125A','#F6F1E7'],['#F6F1E7','#000033'],['#1D1D1B','#F6F1E7'],['#000033','#FFFFFF']],
+  xc: [['#1D1D1B','#F6F1E7'],['#F6F1E7','#000033'],['#000033','#F6F1E7']]
+ },
+ pink: {
+  v: {'--bg':'#F2E0D2','--ink':'#6E1020','--gut':'#F9CBD6','--hl':'#F2AFBC','--hlT':'#6E1020','--pf':'#9E182B','--f0':'#9E182B','--c0':'#F2E0D2','--dk':'#6E1020','--dkT':'#F2E0D2','--card':'#9E182B','--lt':'#F9CBD6','--ltT':'#6E1020'},
+  S: [['#9E182B','#F2E0D2'],['#6E1020','#F9CBD6'],['#F2AFBC','#6E1020'],['#F2E0D2','#9E182B'],['#6E1020','#F2E0D2'],['#9E182B','#F9CBD6']],
+  xc: [['#6E1020','#F2E0D2'],['#F2AFBC','#6E1020'],['#9E182B','#F9CBD6']]
+ }
+};
+let S = [];
+let XC = {};
+const slot = i => S[i % 6];
+/* storage keys: verba-saved, verba-saved-x, verba-note-<word>, verba-xnote-<idiom id>, verba-scores, verba-theme */
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; } catch (e) { return d; } };
+const store = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const saved = () => load('verba-saved', []);
+const savedX = () => load('verba-saved-x', []);
+const hist = () => load('verba-scores', []);
+
+/* ===== VERBA DATA ENGINE START ===== */
+/* Do not edit this block. Data blocks below only call these helpers. */
+const DAYS = [];
+const MINI = {};
+const wr = (w, p, t, ipa, def, ety = null, syn = [], ant = [], ex = []) => ({w, p, t, ipa, def, ety, syn, ant, ex});
+const mi = (term, p, ipa, d, e) => { MINI[term] = {p, ipa, d, e}; };
+const xp = (k, e, m, o, x) => ({k, e, m, o, x});
+const day = (d, q, w, x) => DAYS.push({d, q: {t: q[0], h: q[1], a: q[2]}, w, x});
+/* ===== VERBA DATA ENGINE END ===== */
+
+/* ===== VERBA DATA DEC-2026 START ===== */
+/* 7 December 2026: base set. Other December days are added here, one per day. */
+day('2026-12-07',
+ ['A word is dead when it is said, some say.\nI say it just begins to live that day.', 'begins to live', '— Emily Dickinson · Poem 1212'],
+ [
+  wr('sanitary','Adjective','Everyday','ˈsæn.ɪ.ter.i','Relating to health and hygiene; free from dirt, germs or infection.'),
+  wr('snowy','Adjective','Everyday','ˈsnoʊ.i','Covered with snow; characterised by falling or lying snow.'),
+  wr('compliance','Noun','Everyday','kəmˈplaɪ.əns','The act of conforming to a rule, request or standard.'),
+  wr('vibrant','Adjective','Everyday','ˈvaɪ.brənt','Full of energy and striking liveliness; denoting colours that are bright and intense.',
+   'Late 16th century: from Latin vibrantem, present participle of vibrare (“to oscillate, quiver, or shake with quick motion”). Originally described physical tremors and sound before becoming a metaphor for sensory intensity.',
+   ['effervescent','luminous','animated','vivid'],
+   ['lethargic','monochromatic','muted','dull'],
+   ['The bustling seaport market was a vibrant tapestry of dialects, spices, and maritime trade.',
+    'Virginia Woolf captured the vibrant, fleeting impressions of modern London in her sketches.',
+    'Despite his advanced years, the emeritus professor kept a vibrant intellectual curiosity.']),
+  wr('fragile','Adjective','Everyday','ˈfrædʒ.aɪl','Easily broken or damaged; delicate and weak.'),
+  wr('hesitate','Verb','Everyday','ˈhez.ɪ.teɪt','To pause before acting or speaking, through uncertainty.'),
+  wr('gather','Verb','Everyday','ˈɡæð.ɚ','To come together; to collect things into one place.'),
+  wr('cautious','Adjective','Everyday','ˈkɔː.ʃəs','Careful to avoid danger, risk or mistakes.'),
+  wr('patience','Noun','Everyday','ˈpeɪ.ʃəns','The capacity to accept delay or difficulty without annoyance.'),
+  wr('reliable','Adjective','Everyday','rɪˈlaɪ.ə.bəl','Able to be trusted to perform well and consistently.'),
+  wr('impersonal','Adjective','Advanced','ɪmˈpɜː.sən.əl','Showing no personal feeling; detached or objective.'),
+  wr('omnipotent','Adjective','Advanced','ɒmˈnɪp.ə.tənt','Having unlimited power or authority.'),
+  wr('decrepit','Adjective','Advanced','dɪˈkrep.ɪt','Worn out or weakened by age or long use.'),
+  wr('instigation','Noun','Advanced','ˌɪn.stɪˈɡeɪ.ʃən','The act of urging an action, often a harmful one.'),
+  wr('materialism','Noun','Advanced','məˈtɪə.ri.ə.lɪ.zəm','Preoccupation with possessions and comfort over spiritual values.'),
+  wr('connivance','Noun','Literary','kəˈnaɪ.vəns','Secret cooperation with wrongdoing, often by allowing it to occur.'),
+  wr('falsity','Noun','Literary','ˈfɒl.sɪ.ti','The quality of being untrue; a false statement.'),
+  wr('gumption','Noun','Literary','ˈɡʌmp.ʃən','Initiative and resourcefulness; practical common sense.'),
+  wr('misanthropic','Adjective','Literary','ˌmɪs.ənˈθrɒp.ɪk','Disliking or distrusting people in general.'),
+  wr('dissolute','Adjective','Literary','ˈdɪs.ə.luːt','Lacking moral restraint; given to dissipation.')
+ ],
+ [
+  xp('Idiom','Read between the lines','To understand a meaning that is implied but not stated.','From the idea of reading the meaning hidden in a text, beyond the printed words themselves.','Her reply was polite, but you had to read between the lines to see how angry she was.'),
+  xp('Idiom','Burn the midnight oil','To work or study late into the night.','From the years when lamps burned oil, so that working after dark literally used up the fuel.','She burned the midnight oil before the final examination.'),
+  xp('Idiom','Let the cat out of the bag','To reveal a secret, often by accident.','Often traced to 18th-century markets, where a cat could be sold in a bag in place of a piglet. The origin is not fully proven. Source not confirmed.','He let the cat out of the bag about the surprise party.'),
+  xp('Idiom','Under the weather','Slightly unwell.','Possibly from nautical use, where a sick sailor was sent below deck, out of the weather. The origin is uncertain. Source not confirmed.','I am staying home today because I feel under the weather.'),
+  xp('Phrase','Once in a blue moon','Very rarely.','“Blue moon” has meant something rare for a long time. The idea of a blue moon as a second full moon in one month was popularised in the 1940s. Source not confirmed.','We visit the coast once in a blue moon, so each trip feels special.'),
+  xp('Phrase','By and large','On the whole; generally.','Nautical. “By” meant sailing close to the wind and “large” meant sailing with the wind, so the pair covered almost every point of sailing.','By and large, the exhibition was a success.'),
+  xp('Phrase','At odds','In disagreement or conflict.','From “odds”, an old term for advantage in a contest. To be at odds was to stand on opposing terms.','The two committees were at odds over the budget.'),
+  xp('Word combination','Ivory tower','A state of withdrawal from practical concerns, especially academic life.','From the Song of Songs, which speaks of a “tower of ivory”. The figurative sense was popularised in 1837 by the French critic Sainte-Beuve, writing about the poet Alfred de Vigny. Source not confirmed.','The professor was accused of living in an ivory tower, far from everyday life.'),
+  xp('Word combination','Red herring','A misleading clue or distraction.','The image of a smoked herring dragged across a trail to distract hounds appears in William Cobbett’s 1807 account. The story itself is doubtful. Source not confirmed.','The detective dismissed the letter as a red herring.'),
+  xp('Word combination','Bated breath','In suspense, holding the breath while waiting.','From “abate”, to lower or reduce. The phrase is linked to Shakespeare’s The Merchant of Venice. Source not confirmed.','The crowd waited with bated breath for the verdict.')
+ ]
+);
+/* synonym and antonym inspection entries */
+mi('effervescent','Adjective','/ˌef.əˈves.ənt/','Bubbling or fizzing; lively and cheerful in manner.','Her effervescent wit filled the dinner table.');
+mi('luminous','Adjective','/ˈluː.mɪ.nəs/','Giving off light; bright or glowing.','The moon made the lake luminous.');
+mi('animated','Adjective','/ˈæn.ɪ.meɪ.tɪd/','Full of life, energy and enthusiasm.','They fell into an animated debate about the novel.');
+mi('vivid','Adjective','/ˈvɪv.ɪd/','Intensely bright in colour; producing strong, clear images in the mind.','The painter used vivid reds that seemed to glow from the canvas.');
+mi('lethargic','Adjective','/lɪˈθɑː.dʒɪk/','Sluggish and lacking energy.','The heat left the whole town lethargic.');
+mi('monochromatic','Adjective','/ˌmɒn.ə.krəˈmæt.ɪk/','Having only one colour, or shades of one colour.','The monochromatic palette gave the film a stark mood.');
+mi('muted','Adjective','/ˈmjuː.tɪd/','Subdued in colour or tone; less intense.','The room was decorated in muted greens and greys.');
+mi('dull','Adjective','/dʌl/','Lacking brightness or colour; not lively or interesting.','The sky turned dull and grey before the storm.');
+/* ===== VERBA DATA DEC-2026 END ===== */
+
+/* ===== VERBA DATA JAN-2027 START ===== */
+/* January 2027 days are added here, one per day. */
+/* ===== VERBA DATA JAN-2027 END ===== */
+
+/* ===== VERBA GRAMMAR START ===== */
+const GRAM = {
+ Noun: {
+  def: "A word that names a person, place, thing, animal, quality, idea or action.",
+  how: "Nouns can be the subject or object of a verb, often follow a word like a, the, my or this, and can usually form a plural (word, words). Proper nouns name specific people or places and begin with a capital letter.",
+  ex: ["Patience is a quality that many teachers value.", "The librarian placed the novel on the shelf.", "Maria sent a letter to her grandmother in Lisbon."]
+ },
+ Pronoun: {
+  def: "A word that stands in place of a noun or noun phrase so the noun is not repeated.",
+  how: "Personal pronouns (I, you, he, she, it, we, they) replace people or things. Possessive pronouns (mine, yours, theirs) show ownership. Reflexive pronouns (myself, themselves) refer back to the subject. Relative pronouns (who, which, that) introduce a clause.",
+  ex: ["Anna forgot her book, so she borrowed mine.", "The students who finished early could leave.", "They prepared the meal themselves."]
+ },
+ Adjective: {
+  def: "A word that describes or gives more information about a noun or pronoun.",
+  how: "Adjectives usually come before the noun they describe (a cautious driver) or after linking verbs such as be, feel or seem (the room felt warm). Many form comparatives and superlatives with -er and -est, or with more and most.",
+  ex: ["The cautious driver slowed at the bend.", "The room felt warm and welcoming.", "This is the most reliable map we have."]
+ },
+ Verb: {
+  def: "A word that expresses an action, an occurrence or a state of being.",
+  how: "Verbs change with tense (walk, walked, will walk) and must agree with their subject (she walks, they walk). A main verb carries the meaning; an auxiliary verb (have, be, do) helps form tenses, questions and negatives.",
+  ex: ["They hesitate before every big decision.", "The river flows east toward the sea.", "She has finished the report."]
+ },
+ Adverb: {
+  def: "A word that modifies a verb, an adjective, another adverb or a whole sentence.",
+  how: "Adverbs answer questions such as how, when, where, how often or to what degree. Many end in -ly, but some do not (very, often, here). An adverb can move around the sentence for emphasis.",
+  ex: ["He spoke quietly so the baby would not wake.", "The train arrived very late.", "Unfortunately, the shop was already closed."]
+ },
+ Preposition: {
+  def: "A word that shows the relationship between a noun or pronoun and another word in the sentence.",
+  how: "Prepositions usually show place (on, under, between), time (before, after, during) or direction (into, across, towards). A preposition is normally followed by a noun, a pronoun or a noun phrase.",
+  ex: ["The keys are on the kitchen table.", "She arrived before noon.", "They walked through the old park."]
+ },
+ Conjunction: {
+  def: "A word that joins words, phrases or clauses together.",
+  how: "Coordinating conjunctions (and, but, or, so, yet, nor, for) join equal parts of a sentence. Subordinating conjunctions (because, although, when, if, while) join a dependent clause to a main clause.",
+  ex: ["I wanted tea, but there was only coffee.", "She stayed home because it was raining.", "Call me when you reach the station."]
+ },
+ Interjection: {
+  def: "A word or short phrase that expresses a sudden feeling or reaction.",
+  how: "Interjections often stand alone or open a sentence and are followed by an exclamation mark or a comma. They do not have a grammatical connection to the rest of the sentence.",
+  ex: ["Oh! I forgot the keys.", "Wow, that view is stunning.", "Ouch, that hurt."]
+ }
+};
+/* ===== VERBA GRAMMAR END ===== */
+
+/* ===== VERBA APP START ===== */
+/* Do not edit below this line. */
+DAYS.sort((a, b) => (a.d < b.d ? -1 : 1));
+const STOP = ['which','their','about','being','other','where','having','through','without','because','someone','something'];
+const isoOf = dt => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+const today = () => isoOf(new Date());
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const dayOf = k => DAYS.find(x => x.d === k) || null;
+const pubDays = () => DAYS.filter(x => x.d <= today());
+const pubWords = () => pubDays().flatMap(x => x.w.map(w => ({...w, d: x.d})));
+const pubX = () => pubDays().flatMap(x => x.x.map(e => ({...e, d: x.d, id: slug(e.e)})));
+const shuf = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const longDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}); };
+const monthName = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'}); };
+const dayLabel = k => { const [y, m, d] = k.split('-').map(Number); const n = Math.round((new Date(y, m - 1, d) - new Date(2026, 11, 1)) / 864e5) + 1; return `Day ${n} · ${longDate(k)}`; };
+const monthsList = () => [...new Set([...DAYS.map(x => x.d.slice(0, 7)), today().slice(0, 7)])].sort();
+const lockedMsg = k => `<div class="empty">Locked. This day opens at midnight on ${longDate(k)}.</div>`;
+const weekOf = k => { const [y, m, d] = k.split('-').map(Number); const off = (new Date(y, m - 1, d).getDay() + 6) % 7; return [new Date(y, m - 1, d - off), new Date(y, m - 1, d - off + 6)].map(isoOf); };
+const calState = seg => {
+ if (seg[0] === 'm') return {month: seg[1] || today().slice(0, 7), date: null};
+ if (seg[0]) return {month: seg[0].slice(0, 7), date: seg[0]};
+ return {month: today().slice(0, 7), date: null};
+};
+const quoteNow = () => { const l = pubDays().filter(x => x.q); return l.length ? l[l.length - 1].q : null; };
+const qhtml = q => esc(q.t).replace(esc(q.h), m => `<em>${m}</em>`).replace('\n', '<br>');
+const contentWords = def => (def.toLowerCase().match(/[a-z]{5,}/g) || []).filter(x => !STOP.includes(x));
+const savedWordsOn = k => pubWords().filter(w => w.d === k && saved().includes(w.w));
+const savedXOn = k => pubX().filter(x => x.d === k && savedX().includes(x.id));
+const savedDot = k => savedWordsOn(k).length > 0 || savedXOn(k).length > 0;
+const calDot = k => k === today() || savedDot(k);
+/* theme-aware colours from the approved palette */
+const tileSlot = (w, i) => w.w === 'vibrant' ? 5 : w.w === 'hesitate' ? 3 : i;
+const head = (title, i, over) => {
+ const [f, c] = over || slot(i);
+ return `${BACK}<header class="ph" style="background:${f};color:${c}"><span class="${title.length > 9 ? 'long' : ''}">${title}</span></header>`;
+};
+const lt = (href, ci, mt, big, cls = '') => {
+ const [f, c] = slot(ci);
+ return `<a class="lt ${cls}" href="${href}" style="--f:${f};--c:${c}"><small class="mt">${mt}</small><span class="big">${big}</span></a>`;
+};
+const hlWord = (s, w) => esc(s).replace(new RegExp('\\b' + w + '\\b', 'i'), m => `<u>${m}</u>`);
+const wlist = list => `<div class="dayb">${list.map((w, i) => lt(`#word/${w.w}`, tileSlot(w, i), `${pad(i + 1)} · ${w.t}`, w.w)).join('')}</div>`;
+const xlist = list => `<div class="dayb">${list.map((x, i) => { const c = XC[x.k] || ['#050A34', '#E4F7FE']; return `<a class="lt xp" href="#idiom/${slug(x.e)}" style="--f:${c[0]};--c:${c[1]}"><small class="mt">${x.k} · ${pad(i + 1)}</small><span class="big">${x.e}</span></a>`; }).join('')}</div>`;
+const panelLabel = sel => `<p class="lbl" style="margin-top:0">${sel ? 'Selected · ' + longDate(sel) : 'Select a date'}</p>`;
+const pickPrompt = () => `<div class="empty">Click a date on the calendar to see the words published that day.</div>`;
+/* calendar: Monday first; dates after today are locked until midnight */
+function calGrid(ym, sel, base, hasDot) {
+ const [y, m] = ym.split('-').map(Number);
+ const first = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+ const n = new Date(y, m, 0).getDate();
+ const t = today();
+ let h = '<div class="cal">' + MON.map(x => `<div class="dh">${x}</div>`).join('');
+ for (let i = 0; i < first; i++) h += '<div></div>';
+ for (let d = 1; d <= n; d++) {
+  const k = `${ym}-${pad(d)}`;
+  const locked = k > t;
+  const cls = 'day' + (locked ? ' lock' : ' open') + (k === t ? ' today' : '') + (k === sel ? ' sel' : '');
+  const inner = d + (hasDot(k) ? '<i></i>' : '');
+  h += locked ? `<span class="${cls}" title="Locked until midnight">${inner}</span>` : `<a class="${cls}" href="${base}/${k}">${inner}</a>`;
+ }
+ return h + '</div>';
+}
+const calTabs = (base, cur) => `<div class="tabs">${monthsList().map(ym => `<a href="${base}/m/${ym}" class="${ym === cur ? 'on' : ''}">${monthName(ym)}</a>`).join('')}</div>`;
+/* home */
+function tileHTML(o) {
+ const pos = `left:${o.x}%;top:${o.y}%;width:${o.w}%;height:${o.h}%`;
+ if (o.photo) return `<div class="t photo" style="${pos};--img:url('images/${o.photo}')"></div>`;
+ const [f, c] = slot(o.ti);
+ return `<a class="t ${o.cls || ''}" href="${o.href}" style="${pos};--f:${f};--c:${c}"><span>${o.k}</span></a>`;
+}
+const T = [
+ {k:'words', href:'#list', x:0, y:0, w:35.5, h:34.9, ti:0},
+ {k:'archive', href:'#cal', x:36.2, y:0, w:41.5, h:34.9, ti:1},
+ {k:'taxonomy', href:'#pos', x:78.4, y:0, w:21.6, h:100, ti:2, cls:'v'},
+ {k:'evaluate', href:'#test', x:0, y:36, w:38.1, h:26.2, ti:3},
+ {photo:'home-photo-2.jpg', x:38.9, y:36, w:38.8, h:26.2},
+ {photo:'home-photo-1.jpg', x:0, y:63.4, w:31.9, h:36.6},
+ {k:'saved', href:'#saved', x:32.6, y:63.4, w:23.4, h:36.6, ti:4, cls:'vl'},
+ {k:'idioms', href:'#idioms', x:56.6, y:63.4, w:21.1, h:36.6, ti:5, cls:'sm'}
+];
+const dateBlock = () => { const t = new Date(); return `${t.toLocaleDateString('en-US', {month:'long', day:'numeric'})}<br>${t.toLocaleDateString('en-US', {weekday:'long'})}`; };
+function homeHTML() {
+ const q = quoteNow();
+ return `<section class="intro">
+  <div class="kicker">Quote of the day</div>
+  <div class="qrow">
+   <div class="qtext">
+    <p class="poem">${q ? qhtml(q) : ''}</p>
+    <p class="attr">${q ? esc(q.a) : ''}</p>
+   </div>
+   <div class="dt">${dateBlock()}</div>
+  </div>
+ </section>
+ <section class="mosaic"><div class="grid">${T.map(tileHTML).join('')}</div></section>`;
+}
+/* 01 words for today */
+function listHTML() {
+ const d = dayOf(today());
+ const body = d && d.w.length
+  ? `<div class="bento">${d.w.map((w, i) => lt(`#word/${w.w}`, tileSlot(w, i), `${pad(i + 1)} · ${w.t}`, w.w)).join('')}</div>`
+  : `<div class="empty">Today’s words are not published yet.</div>`;
+ return head('words', 0) + `<div class="pg">
+  <div class="strip"><span>01 · Words for Today</span><span>${dayLabel(today())}</span></div>
+  ${body}
+ </div>`;
+}
+/* word entry: left = word card and notes; right = one dark panel with labelled sections */
+function wordHTML(w) {
+ const x = pubWords().find(y => y.w === w);
+ if (!x) return head('words', 0) + `<div class="pg"><div class="empty">This word is not published yet.</div></div>`;
+ const note = localStorage.getItem('verba-note-' + w) || '';
+ const wc = note.trim() ? note.trim().split(/\s+/).length : 0;
+ const isSaved = saved().includes(w);
+ const tap = list => list.map(s => `<button class="tw" onclick="openMini('${s}')">${s}</button>`).join(', ');
+ const soon = t => `The full ${t} for “${w}” has not been added yet.`;
+ const ety = x.ety ? esc(x.ety) : soon('etymology');
+ const syn = x.syn.length ? tap(x.syn) : soon('synonyms');
+ const ant = x.ant.length ? tap(x.ant) : soon('antonyms');
+ const exs = x.ex.length ? x.ex.map(e => `<p class="wex">${hlWord(e, w)}</p>`).join('') : `<p class="wbody">${soon('examples')}</p>`;
+ return head(w, 0) + `<div class="pg">
+  <div class="strip"><span>Word entry</span><span>${x.t}</span></div>
+  <div class="wentry">
+   <aside>
+    <div class="wbox">
+     <small><a href="#pos/${x.p}">${x.p}</a></small>
+     <h2>${w}</h2>
+     <p class="ipa">/${x.ipa}/</p>
+    </div>
+    <div class="notes">
+     <p class="lbl">Personal notes · <span id="wc">${wc}/200 words</span></p>
+     <textarea placeholder="Write your notes here" oninput="noteSave(this,'${w}')">${esc(note)}</textarea>
+     <p style="margin-top:14px"><button class="btn" onclick="toggleSave('${w}')">${isSaved ? 'Saved ✓' : 'Save'}</button></p>
+    </div>
+   </aside>
+   <section class="wpanel">
+    <div class="wsec"><p class="lbl">Explanation</p><p class="expl">${esc(x.def)}</p></div>
+    <div class="wsec"><p class="lbl">Etymology &amp; classical background</p><p class="wbody">${ety}</p></div>
+    <div class="wsec"><p class="lbl">Synonyms</p><p class="wbody">${syn}</p></div>
+    <div class="wsec"><p class="lbl">Antonyms</p><p class="wbody">${ant}</p></div>
+    <div class="wsec"><p class="lbl">Examples</p>${exs}</div>
+   </section>
+  </div>
+ </div>`;
+}
+/* 02 archive calendar: words appear only after a date is clicked */
+function dayPanel(k) {
+ if (k > today()) return lockedMsg(k);
+ const d = dayOf(k);
+ if (!d) return `<div class="empty">${k === today() ? 'Today’s entry is not published yet.' : `No entry was published on ${longDate(k)}. Missed past entries stay on their own dates.`}</div>`;
+ return `<div class="sub">Words · ${pad(d.w.length)}</div>${wlist(d.w)}
+  <div class="sub" style="margin-top:24px">Idioms &amp; phrases · ${pad(d.x.length)}</div>${xlist(d.x)}`;
+}
+function archiveHTML(seg) {
+ const st = calState(seg), sel = st.date;
+ return head('archive', 1) + `<div class="pg">
+  <div class="strip"><span>02 · Archive Calendar</span><span>${monthName(st.month)}</span></div>
+  <div class="split">
+   <div>${calTabs('#cal', st.month)}
+    <div class="dark">
+     <p class="lbl">${monthName(st.month)}</p>
+     ${calGrid(st.month, sel, '#cal', calDot)}
+     <p class="ex">Future dates stay locked until midnight. Past dates stay open.</p>
+    </div>
+   </div>
+   <div>${panelLabel(sel)}${sel ? dayPanel(sel) : pickPrompt()}</div>
+  </div>
+ </div>`;
+}
+/* 03 parts of speech: noun first; each class page has its own calendar */
+function posHTML() {
+ const all = pubWords();
+ const tiles = CLS.map((c, i) => lt(`#pos/${c}`, i, `${pad(all.filter(w => w.p === c).length)} words`, c)).join('');
+ return head('taxonomy', 2) + `<div class="pg">
+  <div class="strip"><span>03 · Parts of Speech</span><span>8 classes · noun first</span></div>
+  <div class="bento">${tiles}</div>
+ </div>`;
+}
+function posClassHTML(c, seg) {
+ const i = CLS.indexOf(c);
+ const st = calState(seg), sel = st.date;
+ const list = pubWords().filter(w => w.p === c);
+ const hasDot = k => { const d = dayOf(k); return !!d && d.w.some(w => w.p === c); };
+ let body;
+ if (!sel) body = pickPrompt();
+ else if (sel > today()) body = lockedMsg(sel);
+ else {
+  const on = (dayOf(sel) ? dayOf(sel).w : []).filter(w => w.p === c);
+  body = on.length
+   ? `<div class="sub">${c} · ${pad(on.length)} words</div>${wlist(on)}`
+   : `<div class="empty">No ${c.toLowerCase()} was published on ${longDate(sel)}.</div>`;
+ }
+ const g = (typeof GRAM !== 'undefined') ? GRAM[c] : null;
+ const ghtml = g ? `<div class="dark"><p class="lbl">${c} · definition</p><p class="ex">${g.def}</p><p class="lbl">${c} · how it works</p><p class="ex">${g.how}</p><p class="lbl">${c} · examples</p>${g.ex.map(e => `<p class="ex">${e}</p>`).join('')}</div>` : ``;
+ return head(c.toLowerCase(), i < 0 ? 0 : i) + `<div class="pg">
+  <div class="strip"><span><a href="#pos">← All classes</a></span><span>${list.length} words published</span></div>
+  ${ghtml}
+  <div class="split">
+   <div>${calTabs('#pos/' + c, st.month)}
+    <div class="dark">
+     <p class="lbl">${c} · by publication date</p>
+     ${calGrid(st.month, sel, '#pos/' + c, hasDot)}
+    </div>
+   </div>
+   <div>${panelLabel(sel)}${body}</div>
+  </div>
+ </div>`;
+}
+/* 04 saved for revision: each word stays under its original publication date */
+function savedHTML(seg) {
+ const st = calState(seg), sel = st.date;
+ const s = saved();
+ let body;
+ if (!sel) body = pickPrompt();
+ else if (sel > today()) body = lockedMsg(sel);
+ else {
+  const on = savedWordsOn(sel);
+  body = on.length
+   ? `<div class="sub">Saved · ${pad(on.length)} words</div>${wlist(on)}<p class="ex">To remove a word, open it and press Saved ✓.</p>`
+   : `<div class="empty">No saved words from ${longDate(sel)}. Saved words appear here under their original publication date.</div>`;
+ }
+ return head('saved', 4) + `<div class="pg">
+  <div class="strip"><span>04 · Saved for Revision</span><span>Saved ${pad(s.length)}</span></div>
+  <div class="split">
+   <div>${calTabs('#saved', st.month)}
+    <div class="dark">
+     <p class="lbl">Saved words by publication date</p>
+     ${calGrid(st.month, sel, '#saved', calDot)}
+    </div>
+   </div>
+   <div>${panelLabel(sel)}${body}</div>
+  </div>
+ </div>`;
+}
+/* 05 idioms and phrases: today's ten, or all saved */
+function idiomsHTML(savedOnly) {
+ const sx = savedX();
+ const todayX = (dayOf(today()) ? dayOf(today()).x : []).map(x => ({...x, d: today(), id: slug(x.e)}));
+ const items = savedOnly ? pubX().filter(x => sx.includes(x.id)) : todayX;
+ const cnt = k => todayX.filter(x => x.k === k).length;
+ const savedCount = pubX().filter(x => sx.includes(x.id)).length;
+ const tiles = items.map((x, i) => {
+  const c = XC[x.k] || ['#050A34', '#E4F7FE'];
+  return `<a class="lt xp" href="#idiom/${x.id}" style="--f:${c[0]};--c:${c[1]}"><small class="mt">${x.k} · ${pad(i + 1)}</small><span class="big">${x.e}</span></a>`;
+ }).join('');
+ return head('idioms', 5) + `<div class="pg">
+  <div class="strip"><span>05 · Idioms &amp; Phrases</span><span>${todayX.length} entries · ${cnt('Idiom')} idioms · ${cnt('Phrase')} phrases · ${cnt('Word combination')} word combinations</span></div>
+  <div class="tabs"><a href="#idioms" class="${savedOnly ? '' : 'on'}">All · ${pad(todayX.length)}</a><a href="#idioms/saved" class="${savedOnly ? 'on' : ''}">Saved · ${pad(savedCount)}</a></div>
+  ${items.length ? `<div class="bento">${tiles}</div>` : `<div class="empty">${savedOnly ? 'Nothing saved yet. Open an entry and press Save.' : 'Today’s idioms are not published yet.'}</div>`}
+ </div>`;
+}
+function idiomPage(id) {
+ const x = pubX().find(y => y.id === id);
+ if (!x) return BACK + '<div class="pg"><div class="empty">This entry is not published yet.</div></div>';
+ const c = XC[x.k] || ['#050A34', '#E4F7FE'];
+ const on = savedX().includes(id);
+ const note = localStorage.getItem('verba-xnote-' + id) || '';
+ return `${BACK}
+ <section class="hero" style="--c:${c[0]};--k:${c[1]}"><div class="hw">${x.e}</div><div class="hm">${x.k} · published ${longDate(x.d)}</div></section>
+ <div class="pg"><div class="wgrid">
+  <div><section class="blk" style="--bk:var(--dk);--tx:var(--dkT)">
+   <p class="lbl">Origin</p><p class="body">${x.o}</p>
+   <p class="lbl" style="margin-top:22px">Example</p><p class="ex">${x.x}</p>
+  </section></div>
+  <aside>
+   <div class="wbox"><small>Meaning</small><p>${x.m}</p></div>
+   <div class="notes">
+    <p class="lbl">Personal notes</p>
+    <textarea placeholder="Your notes" oninput="localStorage.setItem('verba-xnote-${id}',this.value)">${esc(note)}</textarea>
+    <p style="margin-top:14px"><button class="btn" onclick="toggleX('${id}')">${on ? 'Saved ✓' : 'Save'}</button></p>
+   </div>
+  </aside>
+ </div></div>`;
+}
+/* 06 evaluate: each attempt is built from the week's published words */
+let TESTQ = null;
+function makeTest() {
+ const [mon, sun] = weekOf(today());
+ const pool = pubWords().filter(w => w.d >= mon && w.d <= sun);
+ if (pool.length < 4) return null;
+ const used = new Set();
+ const take = (n, fn) => {
+  const out = [];
+  for (const w of shuf(pool)) {
+   if (out.length >= n) break;
+   if (used.has(w.w)) continue;
+   const q = fn(w);
+   if (q) { out.push(q); used.add(w.w); }
+  }
+  return out;
+ };
+ const fills = take(2, w => w.ex.length ? {k:'fill', q: w.ex[0].replace(new RegExp('\\b' + w.w + '\\b', 'i'), '___'), a: w.w} : null);
+ const defs = take(2, w => ({k:'def', q: `Write the definition of “${w.w}”.`, key: contentWords(w.def)}));
+ const poses = take(2, w => { const o = shuf([w.p, ...shuf(CLS.filter(c => c !== w.p)).slice(0, 3)]); return {k:'pos', q: `What part of speech is “${w.w}”?`, o, a: o.indexOf(w.p)}; });
+ const need = 15 - fills.length - defs.length - poses.length;
+ const mcqs = take(need, w => {
+  const o = shuf([w.def, ...shuf(pool.filter(x => x.w !== w.w)).slice(0, 3).map(x => x.def)]);
+  return {k:'mcq', q: `Which definition matches “${w.w}”?`, o, a: o.indexOf(w.def)};
+ });
+ return [...fills, ...defs, ...poses, ...mcqs];
+}
+function histHTML() {
+ const h = hist();
+ return h.length
+  ? h.slice().reverse().map(x => `<div class="hrow"><span>${x.d}</span><span>${x.s} / ${x.of}</span></div>`).join('')
+  : '<div class="empty">No attempts yet.</div>';
+}
+function testHTML() {
+ TESTQ = makeTest();
+ const head5 = head('evaluate', 3, [S[3][0], S[3][1]]);
+ const hist5 = `<div id="hist" style="margin-top:32px"><p class="lbl">Score history</p>${histHTML()}</div>`;
+ if (!TESTQ) return head5 + `<div class="pg dkpg">
+  <div class="strip"><span>06 · Weekly Test</span><span>Unlocks every Sunday</span></div>
+  <div class="empty" style="margin-top:8px">Not enough words are published this week for a test yet. A test needs at least four words from the current week.</div>
+  ${hist5}
+ </div>`;
+ const qs = TESTQ.map((x, i) => {
+  const kind = {fill:'Fill in the blank', def:'Write the definition', pos:'Part of speech', mcq:'Choose the definition'}[x.k];
+  let a;
+  if (x.k === 'fill') a = `<input class="fill" name="q${i}" autocomplete="off">`;
+  else if (x.k === 'def') a = `<textarea class="fill" name="q${i}" placeholder="Write the definition"></textarea>`;
+  else a = x.o.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join('');
+  return `<div class="q"><p class="lbl">${pad(i + 1)} · ${kind}</p><p class="qt">${esc(x.q)}</p>${a}</div>`;
+ }).join('');
+ return head5 + `<div class="pg dkpg">
+  <div class="strip"><span>06 · Weekly Test</span><span>Unlocks every Sunday</span></div>
+  <form id="tf" onsubmit="checkTest(event)" style="margin-top:8px">
+   ${qs}
+   <p style="margin-top:20px"><button class="btn" type="submit">Check answers</button> <span id="res" class="body"></span></p>
+  </form>
+  ${hist5}
+ </div>`;
+}
+function checkTest(e) {
+ e.preventDefault();
+ if (!TESTQ) return;
+ const f = e.target;
+ let s = 0;
+ TESTQ.forEach((x, i) => {
+  if (x.k === 'fill') {
+   if ((f.elements['q' + i].value || '').trim().toLowerCase() === x.a) s++;
+  } else if (x.k === 'def') {
+   const v = (f.elements['q' + i].value || '').toLowerCase();
+   if (x.key.some(k => v.includes(k))) s++;
+  } else {
+   const r = f.querySelector(`input[name="q${i}"]:checked`);
+   if (r && +r.value === x.a) s++;
+  }
+ });
+ const h = hist();
+ h.push({d: longDate(today()), s, of: TESTQ.length});
+ store('verba-scores', h);
+ const msg = `Score ${s} / ${TESTQ.length}`;
+ render();
+ const r = $('res');
+ if (r) r.textContent = msg;
+}
+/* actions */
+function toggleSave(w) {
+ const s = saved();
+ const i = s.indexOf(w);
+ i > -1 ? s.splice(i, 1) : s.push(w);
+ store('verba-saved', s);
+ render();
+}
+function toggleX(id) {
+ const s = savedX();
+ const k = s.indexOf(id);
+ k > -1 ? s.splice(k, 1) : s.push(id);
+ store('verba-saved-x', s);
+ render();
+}
+function noteSave(el, w) {
+ localStorage.setItem('verba-note-' + w, el.value);
+ const n = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
+ const e = $('wc');
+ if (e) e.textContent = n + '/200 words';
+}
+function openMini(t) {
+ const m = MINI[t];
+ if (!m) return;
+ $('mini').innerHTML = `<small>${m.p} · ${m.ipa}</small><h3>${t}</h3><p>${m.d}</p><p class="ex">${m.e}</p><button class="btn" onclick="closeMini()">Return to word entry</button>`;
+ $('mini').classList.add('on');
+}
+function closeMini() { $('mini').classList.remove('on'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMini(); });
+/* backup: export downloads every verba value; import loads a backup file */
+function exportBackup() {
+ const data = {};
+ for (let i = 0; i < localStorage.length; i++) {
+  const k = localStorage.key(i);
+  if (k.startsWith('verba-')) data[k] = localStorage.getItem(k);
+ }
+ const url = URL.createObjectURL(new Blob([JSON.stringify({app:'verba', exported: new Date().toISOString(), data}, null, 2)], {type:'application/json'}));
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = `verba-backup-${today()}.json`;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+ $('io').textContent = 'Backup downloaded.';
+}
+function importBackup(input) {
+ const f = input.files[0];
+ if (!f) return;
+ const r = new FileReader();
+ r.onload = () => {
+  try {
+   const d = (JSON.parse(r.result).data) || {};
+   const ks = Object.keys(d).filter(k => k.startsWith('verba-'));
+   if (!ks.length) throw new Error('empty');
+   ks.forEach(k => localStorage.setItem(k, d[k]));
+   applyTheme(load('verba-theme', 'outcore'));
+   $('io').textContent = `Imported ${ks.length} items.`;
+  } catch (e) {
+   $('io').textContent = 'That file is not a verba backup.';
+  }
+  input.value = '';
+ };
+ r.readAsText(f);
+}
+/* theme: the box always reads "Theme"; the choice is remembered */
+function applyTheme(k) {
+ const t = TH[k] ? k : 'outcore';
+ const st = document.documentElement.style;
+ Object.entries(TH[t].v).forEach(([n, v]) => st.setProperty(n, v));
+ S = TH[t].S;
+ XC = {'Idiom': TH[t].xc[0], 'Phrase': TH[t].xc[1], 'Word combination': TH[t].xc[2]};
+ store('verba-theme', t);
+ $('theme').value = '';
+ render();
+}
+/* routing */
+function render() {
+ const parts = decodeURIComponent(location.hash.slice(1) || 'home').split('/');
+ const [p, a] = parts;
+ let html;
+ switch (p) {
+  case 'list': html = listHTML(); break;
+  case 'word': html = wordHTML(a || ''); break;
+  case 'cal': html = archiveHTML(parts.slice(1)); break;
+  case 'pos': html = a ? posClassHTML(a, parts.slice(2)) : posHTML(); break;
+  case 'saved': html = savedHTML(parts.slice(1)); break;
+  case 'idioms': html = idiomsHTML(a === 'saved'); break;
+  case 'idiom': html = idiomPage(a || ''); break;
+  case 'test': html = testHTML(); break;
+  default: html = homeHTML();
+ }
+ $('app').innerHTML = html;
+ closeMini();
+}
+/* scroll memory: leaving a page stores its position; the Previous button returns to it */
+let backNav = false, curHash = '', memo = {};
+const pageKey = () => location.hash || '#home';
+const goBack = () => { if (history.length > 1) { backNav = true; history.back(); } else location.hash = 'home'; };
+window.addEventListener('hashchange', () => {
+ memo[curHash] = window.scrollY;
+ const back = backNav;
+ backNav = false;
+ render();
+ curHash = pageKey();
+ window.scrollTo(0, back && memo[curHash] !== undefined ? memo[curHash] : 0);
+});
+applyTheme(load('verba-theme', 'outcore'));
+curHash = pageKey();
+/* midnight: when the date changes, the day's words, quote and locks update without a refresh */
+let LASTDAY = today();
+setInterval(() => { if (today() !== LASTDAY) { LASTDAY = today(); render(); } }, 30000);
+/* ===== VERBA APP END ===== */
+</script>
+</body>
+</html>
